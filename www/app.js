@@ -36,6 +36,31 @@
     }
     Shiny.setInputValue(id, value, {priority: 'event'});
   };
+  let anatomySnapshot = null;
+  let anatomyDialogExpanded = false;
+  let anatomyReturnFocus = null;
+  const anatomyFrame = () => document.getElementById('anatomy_frame');
+  const anatomyIsOpen = () => !document.hidden && !!anatomyFrame() &&
+    (!!document.getElementById('anatomy_guide') || !!document.getElementById('anatomy_details')?.open);
+  const postAnatomy = (extra = {}) => {
+    const frame = anatomyFrame();
+    if (!frame?.contentWindow) return;
+    frame.contentWindow.postMessage({type:'exchange-anatomy',snapshot:anatomySnapshot,
+      theme:document.documentElement.dataset.theme || 'dark',open:anatomyIsOpen(),...extra},location.origin);
+  };
+  window.addEventListener('message', event => {
+    const frame = anatomyFrame();
+    if (!frame || event.source !== frame.contentWindow || event.origin !== location.origin) return;
+    if (event.data?.type === 'exchange-anatomy-ready') {
+      postAnatomy();send('anatomy_ready',Date.now());
+    }
+    if (event.data?.type === 'exchange-anatomy-close') {
+      document.querySelector('#shiny-modal [data-dismiss="modal"],#shiny-modal [data-bs-dismiss="modal"]')?.click();
+    }
+    if (event.data?.type === 'exchange-anatomy-height' && Number.isFinite(event.data.height)) {
+      if (!document.getElementById('anatomy_guide')) frame.style.height = Math.max(350,Math.min(2200,event.data.height)) + 'px';
+    }
+  });
   let resizeFrame = null;
   const scheduleResize = () => {
     if (resizeFrame !== null) return;
@@ -252,6 +277,7 @@
     });
     try { localStorage.setItem(storageKey + '.theme', theme); } catch (_) {}
     send('theme', theme);
+    postAnatomy();
   };
   const applyMapStyle = () => {
     const widget = window.HTMLWidgets?.find('#world_map');
@@ -498,6 +524,13 @@
   // fresh connection instead of sending events into the abandoned connection.
   window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
   document.addEventListener('toggle',event=>{
+    if (event.target.id === 'anatomy_details') {
+      if (event.target.open) anatomyDialogExpanded = true;
+      const frame = anatomyFrame();
+      if (event.target.open && frame && !frame.getAttribute('src')) frame.src = frame.dataset.src;
+      send('anatomy_open',event.target.open && !document.hidden);
+      postAnatomy();
+    }
     if (event.target.matches('.chart-accessible')) requestAnimationFrame(resizeWidgets);
     if (event.target.matches('.sidebar-section')) {
       try { localStorage.setItem(sectionsKey + event.target.id, String(event.target.open)); } catch (_) {}
@@ -511,6 +544,37 @@
       writeStore(storageKey + '.last', state);
     });
     Shiny.addCustomMessageHandler('exchange-toast', notify);
+    Shiny.addCustomMessageHandler('exchange-anatomy', snapshot => { anatomySnapshot=snapshot;postAnatomy(); });
+    jQuery(document).on('shown.bs.modal', '#shiny-modal', () => {
+      if (!document.getElementById('anatomy_guide')) return;
+      anatomyReturnFocus='how_it_works';
+      const frame=anatomyFrame();
+      if (frame && !frame.getAttribute('src')) frame.src=frame.dataset.src;
+      // The teaching guide needs no live polling. Keep focus inside the dialog.
+      send('anatomy_open',false);postAnatomy();
+      document.querySelector('#shiny-modal [data-dismiss="modal"],#shiny-modal [data-bs-dismiss="modal"]')?.focus({preventScroll:true});
+    });
+    jQuery(document).on('hidden.bs.modal', '#shiny-modal', () => {
+      send('anatomy_open',false);anatomySnapshot=null;postAnatomy({open:false});
+      if (anatomyReturnFocus) document.getElementById(anatomyReturnFocus)?.focus({preventScroll:true});
+      else if (anatomyDialogExpanded) document.getElementById('about')?.focus({preventScroll:true});
+      anatomyDialogExpanded=false;
+      anatomyReturnFocus=null;
+    });
+    document.addEventListener('keydown',event=>{
+      const guide=document.getElementById('anatomy_guide');
+      if (!guide || event.key!=='Tab') return;
+      const modal=guide.closest('.modal');
+      const first=modal?.querySelector('.anatomy-close');
+      const last=modal?.querySelector('.modal-footer button');
+      if ((!event.shiftKey && document.activeElement===last) || (event.shiftKey && document.activeElement===first)) {
+        event.preventDefault();(event.shiftKey?last:first)?.focus();
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      send('anatomy_open',!document.hidden && !!document.getElementById('anatomy_details')?.open);
+      postAnatomy();
+    });
     Shiny.addCustomMessageHandler('exchange-view',view=>showView(view));
     Shiny.addCustomMessageHandler('exchange-dates', dates => {
       if (!Array.isArray(dates)||dates.length!==2) return;
@@ -564,7 +628,7 @@
         }
       });
     });
-    jQuery(document).on('shiny:disconnected', () => { shinyConnected = false; });
+    jQuery(document).on('shiny:disconnected', () => { shinyConnected = false;postAnatomy({disconnected:true}); });
     matchMedia('(max-width:800px)').addEventListener('change',event=>{
       if (!event.matches) document.getElementById('mobile_settings_dialog')?.close();
       const details=document.getElementById('settings_panel');

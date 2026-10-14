@@ -1,5 +1,21 @@
 # Changes
 
+## Interactive rate guide — 14 October 2026
+
+- Added a labelled **How it works** action beside Refresh rates. The dedicated
+  guide opens directly to its controls and figure, without an About disclosure.
+- Added four animated teaching examples with playback, scrubbing, numbered steps,
+  part inspection and reversible detail zoom. Examples never start provider work.
+- Kept actual server state separate in About, using an allowlisted read-only
+  snapshot only while the technical panel is open and visible.
+- Preserved reduced-motion alternatives, theme support and keyboard access;
+  added dialog boundary focus handling and focus return to the guide's trigger.
+- Added source/build scripts, retained Anatomy MIT notices and documented limits.
+- Passed 46 focused checks and reviewed the actual app locally at desktop and
+  390-pixel phone widths. These are not a full audit or performance certification.
+- Added current guide screenshots and updated the README. The owner reported
+  publishing this app update to Shiny; publishing source does not deploy Shiny.
+
 ## Remastered source update — 8 October 2026
 
 - Replaced the original dashboard entry point with a modular `app.R` application; previous repository files are preserved by the update procedure.

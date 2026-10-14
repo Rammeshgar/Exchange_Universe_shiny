@@ -1,3 +1,37 @@
+# A bounded, read-only view of the store. Never serialize state, config, errors,
+# provider response objects or credentials into the client-facing payload.
+exchange_anatomy_snapshot <- function(latest, symbols, state, interval,
+                                     cache_warning = FALSE, now = as.numeric(Sys.time())) {
+  number <- function(x) if (is.numeric(x) && length(x) == 1L && is.finite(x)) as.numeric(x) else NULL
+  age <- function(x) { value <- number(x); if (is.null(value)) NULL else max(0, floor(now - value)) }
+  active <- if (length(state$active$type) == 1L && state$active$type %in% c("latest", "symbols", "history")) state$active$type else "idle"
+  queued_types <- vapply(state$queue, function(job) job$type, character(1))
+  pending_latest <- "latest" %in% queued_types || identical(active, "latest")
+  fetch_age <- if (is.null(latest)) NULL else age(latest$fetched_at)
+  attempt_age <- if (state$last_attempt > 0) age(state$last_attempt) else NULL
+  deadline <- max(state$global_block, state$retry_after["latest"])
+  wait <- max(0, deadline - now)
+  # refresh() tries to enqueue missing symbols before latest. Account for that
+  # extra slot without changing the queue or invoking either provider job.
+  symbol_slot <- is.null(symbols) && !("symbols" %in% queued_types) &&
+    !identical(active, "symbols") && now >= state$retry_after["symbols"]
+  reason <- if (now < deadline) {
+    if (is.infinite(deadline)) "operator_cooldown" else "cooldown"
+  } else if (!is.null(latest) && is.null(fetch_age)) "invalid_cache" else
+    if (!is.null(fetch_age) && fetch_age < 300) "recent_cache" else
+    if (!is.null(attempt_age) && attempt_age < 300) "recent_attempt" else
+      if (pending_latest) "latest_pending" else
+        if (length(state$queue) + as.integer(symbol_slot) >= 8L) "queue_full" else "ready"
+  list(version = 1L, sampled_at = now, cache_present = !is.null(latest),
+       cache_age_seconds = fetch_age, attempt_age_seconds = attempt_age,
+       observation_at = if (is.null(latest)) NULL else number(latest$timestamp),
+       cache_warning = isTRUE(cache_warning), queue_count = length(state$queue),
+       queue_cap = 8L, history_jobs = sum(queued_types == "history") + as.integer(identical(active, "history")),
+       history_cap = 3L, active_type = active, refresh_reason = reason,
+       cooldown_seconds = if (is.finite(wait)) ceiling(wait) else NULL,
+       automatic_interval_seconds = number(interval))
+}
+
 new_exchange_store <- function(root, config) {
   values <- shiny::reactiveValues(
     latest = safe_read_rds(file.path(config$cache, "latest.rds")),
@@ -136,6 +170,9 @@ new_exchange_store <- function(root, config) {
     if (accepted) state$last_attempt <- now
     accepted
   }
-  list(values = values, ensure_history = ensure_history, refresh = refresh,
+  diagnostics <- function() shiny::isolate(exchange_anatomy_snapshot(
+    values$latest, values$symbols, state, effective_refresh(config, values$quota),
+    cache_warning = !is.null(values$error)))
+  list(values = values, ensure_history = ensure_history, refresh = refresh, diagnostics = diagnostics,
        shutdown = function() { tick$destroy(); if (!is.null(state$process)) state$process$kill() })
 }

@@ -1,0 +1,17 @@
+.anatomy-disclosure{margin:20px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.anatomy-disclosure>summary{padding:16px;font-weight:650;cursor:pointer;font-size:15px;color:var(--ink)}
+.anatomy-disclosure>summary:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
+.anatomy-disclosure>.panel-caption{margin:0;padding:0 16px 12px}
+/* The guide stays a labelled action, including at phone widths. */
+.intro-actions #how_it_works{font-size:11px;width:auto;gap:6px;padding:0 10px;white-space:nowrap}
+.anatomy-guide-modal .modal-dialog{width:1180px;max-width:calc(100vw - 24px);margin:12px auto}
+.anatomy-guide-modal .modal-content{overflow:hidden;display:flex;flex-direction:column;height:calc(100vh - 24px);height:calc(100dvh - 24px)}
+.anatomy-guide-modal .modal-header{padding:12px 18px}
+.anatomy-guide-modal .modal-title{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%}
+.anatomy-guide-modal .anatomy-close{font-size:24px;min-width:44px;min-height:44px;padding:0 10px}
+.anatomy-guide-modal .modal-body{padding:0;overflow:hidden;flex:1;min-height:0}
+.anatomy-guide-modal .modal-header,.anatomy-guide-modal .modal-footer{flex:none}
+.anatomy-guide-modal #anatomy_guide{height:100%}
+.anatomy-guide-modal .modal-footer{padding:10px 18px}
+.anatomy-guide-modal #anatomy_frame{height:100%!important}
+@media(max-width:520px){.intro-row{flex-wrap:wrap}.intro-actions{margin-top:0}.anatomy-guide-modal .modal-dialog{max-width:calc(100vw - 12px);margin:6px auto}.anatomy-guide-modal .modal-title{font-size:18px}.anatomy-guide-modal .modal-header,.anatomy-guide-modal .modal-footer{padding:10px 12px}}

@@ -19,9 +19,32 @@ A currency atlas by [Sadeq Rezai](https://rammeshgar.github.io/), built with R S
 
 The screenshot shows the remastered app, not the original dashboard. Rates shown are historical examples from the 7 October 2026 local review.
 
+## How the dashboard gets its rates
+
+Choose **How it works** beside **Refresh rates**. An interactive machine explains
+four examples: comparing saved observations, requesting newer rates, loading daily
+history and waiting after a provider restriction. Its drawer, gate, waiting tray
+and press move with the selected example.
+
+Play, pause, replay, scrub through the steps or inspect a part at 4× magnification.
+The controls and full figure are visible on opening, including on phones. Keyboard
+controls, light/dark themes and reduced-motion alternatives are included.
+
+Examples are explicitly labelled—not live API activity—and do not request rates.
+Read-only technical state remains separate in **About → Live server details**.
+Both views load on demand. Only an open, visible technical panel receives server
+snapshots. See [implementation and review notes](ANATOMY-INTEGRATION.md).
+
 ## Dashboard screenshots
 
-Captured during the local review on 7 October 2026. Rates and dates shown are historical examples, not current quotes.
+Dashboard views were captured on 7 October 2026; guide views on 14 October 2026.
+These are local-review screenshots. Rates and dates shown are historical examples,
+not current quotes. The guide screenshots show a cached-data review with provider
+requests disabled.
+
+### How it works — interactive rate guide
+
+![Dedicated dark-theme guide with scenario and playback controls beside an isometric cabinet, request gate and provider press](docs/screenshots/how-it-works-dark.png)
 
 ### Convert — amounts and quote context
 
@@ -35,6 +58,8 @@ Captured during the local review on 7 October 2026. Rates and dates shown are hi
 <summary>Mobile dashboard</summary>
 
 <img src="docs/screenshots/explore-mobile.png" width="390" alt="Mobile Explore dashboard with settings access, currency cards, comparison chart, world map and strength snapshot">
+
+<img src="docs/screenshots/how-it-works-mobile.png" width="390" alt="Phone-width interactive guide showing scenario selection, playback controls, the whole machine and four explained steps">
 
 </details>
 

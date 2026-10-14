@@ -624,6 +624,26 @@ server <- function(input, output, session) {
     tags$span("APILayer · ", format(as.POSIXct(latest$timestamp, origin = "1970-01-01", tz = "UTC"), "%d %b %Y, %H:%M UTC"),
       " · ", cadence, " · ", length(latest$rates), " symbols")
   })
+  # No provider requests or queue mutation: sample only while the panel is open.
+  observe({
+    if (!isTRUE(input$anatomy_open)) return(invisible(NULL))
+    invalidateLater(5000, session)
+    session$sendCustomMessage("exchange-anatomy", store$diagnostics())
+  })
+  observeEvent(input$anatomy_ready, {
+    if (isTRUE(input$anatomy_open)) session$sendCustomMessage("exchange-anatomy", store$diagnostics())
+  })
+  observeEvent(input$how_it_works, {
+    guide <- modalDialog(title = tagList(tags$span("How Exchange Universe works"),
+      tags$button(type = "button", class = "quiet-button anatomy-close", `data-dismiss` = "modal", `data-bs-dismiss` = "modal", `aria-label` = "Close guide", "×")), size = "l", easyClose = TRUE,
+      footer = modalButton("Back to the atlas"),
+      tags$div(id = "anatomy_guide", `data-clarity-mask` = "true",
+        tags$iframe(id = "anatomy_frame", title = "Interactive guide: where your exchange rates come from",
+          `data-src` = "anatomy/cache-status.html?v=3&view=guide", referrerpolicy = "no-referrer",
+          style = "width:100%;height:560px;border:0;display:block;")))
+    guide$attribs$class <- paste(guide$attribs$class, "anatomy-guide-modal")
+    showModal(guide)
+  })
   observeEvent(input$about, {
     quota <- store$values$quota; latest <- store$values$latest
     showModal(modalDialog(title = "About Exchange Universe", size = "l", easyClose = TRUE, footer = modalButton("Back to the atlas"),
@@ -634,6 +654,12 @@ server <- function(input, output, session) {
       tags$p("Rates come from APILayer’s Exchange Rates Data API. Daily history and current observations are cached and reused across visitors. The newest chart point may be an indicative snapshot; its date is labelled in the chart."),
       tags$p(paste0("Current automatic checks run ", if (effective_refresh(config, quota) >= 86400) "daily" else "hourly",
         " while the app is running. The cadence adapts to the available request quota. Provider update frequency depends on the subscribed plan; daily history is not an hourly archive.")),
+      tags$details(id = "anatomy_details", class = "anatomy-disclosure", `data-clarity-mask` = "true",
+        tags$summary("Live server details — technical status"),
+        tags$p(class = "panel-caption", "Read-only status of this server. For animated examples, use How it works beside Refresh rates. Neither panel spends API requests."),
+        tags$iframe(id = "anatomy_frame", title = "Live explanation of cached rates, provider work and refresh restrictions",
+          `data-src` = "anatomy/cache-status.html?v=3&view=live", loading = "lazy", referrerpolicy = "no-referrer",
+          style = "width:100%;height:620px;border:0;display:block;", `aria-label` = "How rates are served")),
       tags$h3("Reading the charts"),
       tags$p("Exchange rate means units of a selected currency per 1 unit of your base. Strength % = (start-date rate ÷ observed rate − 1) × 100. Positive strength means the selected currency strengthened. All comparisons share the same observed start and end dates; missing observations remain missing."),
       tags$h3("Reading the map"),

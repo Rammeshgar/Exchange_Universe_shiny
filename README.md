@@ -15,9 +15,9 @@ A currency atlas by [Sadeq Rezai](https://rammeshgar.github.io/), built with R S
 
 ## Rebuilt dashboard — October 2026
 
-![Rebuilt Exchange Universe: currency cards, comparison chart and linked Leaflet world atlas](docs/screenshots/explore-dark.png)
+![Published Exchange Universe with the How it works button, current quote cards, comparison chart and linked Leaflet world atlas](docs/screenshots/explore-dark-2026-10-14.png)
 
-The screenshot shows the remastered app, not the original dashboard. Rates shown are historical examples from the 7 October 2026 local review.
+Captured from the published app on 14 October 2026, including the new **How it works** button. Displayed quotes are a snapshot, not continuously updated values in this README.
 
 ## How the dashboard gets its rates
 
@@ -37,10 +37,11 @@ snapshots. See [implementation and review notes](ANATOMY-INTEGRATION.md).
 
 ## Dashboard screenshots
 
-Dashboard views were captured on 7 October 2026; guide views on 14 October 2026.
-These are local-review screenshots. Rates and dates shown are historical examples,
-not current quotes. The guide screenshots show a cached-data review with provider
-requests disabled.
+The main dashboard screenshot above was captured from the published app on
+14 October 2026. The Convert, Data and mobile dashboard images below are from the
+7 October local review; guide images are from the 14 October local review with
+provider requests disabled. Dates and quotes in all screenshots are snapshots,
+not current market values.
 
 ### How it works — interactive rate guide
 

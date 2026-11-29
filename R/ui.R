@@ -58,9 +58,9 @@ make_ui <- function(choices) {
       shiny::tags$link(rel = "preload", href = "fonts/Inter-latin.woff2", as = "font", type = "font/woff2", crossorigin = "anonymous"),
       shiny::tags$link(rel = "preload", href = "fonts/FacultyGlyphic-latin.woff2", as = "font", type = "font/woff2", crossorigin = "anonymous"),
       shiny::tags$script(htmltools::HTML("try{var t=localStorage.getItem('exchange-universe.v2.theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch(e){}")),
-      shiny::tags$link(rel = "stylesheet", href = "orbital.css"),
+      shiny::tags$link(rel = "stylesheet", href = "orbital.css?v=20261129-compact-viewport"),
       shiny::tags$script(src = "analytics.js", defer = "defer"),
-      shiny::tags$script(src = "app.js?v=20261014-anatomy-v3", defer = "defer")
+      shiny::tags$script(src = "app.js?v=20261129-compact-viewport", defer = "defer")
     ),
     shiny::tags$a(class = "skip-link", href = "#workspace", "Skip to currency workspace"),
     shiny::tags$header(class = "app-header",

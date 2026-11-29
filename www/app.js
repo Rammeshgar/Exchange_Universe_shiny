@@ -186,7 +186,10 @@
       !row.querySelector('.chart-accessible[open]');
     const offset = row.getBoundingClientRect().top - workspace.getBoundingClientRect().top + workspace.scrollTop;
     const available = Math.floor(workspace.clientHeight - offset - 16);
-    const fitted = canFit && available >= 380;
+    // Short/scaled desktop viewports use compact spacing and slightly smaller
+    // plot floors. Only fall back to scrolling if the actual controls cannot fit.
+    const minimumFrame = matchMedia('(max-height:850px)').matches ? 350 : 380;
+    const fitted = canFit && available >= minimumFrame;
     row.classList.toggle('is-viewport-fit', fitted);
     if (fitted) {
       const height = available + 'px';

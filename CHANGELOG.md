@@ -1,5 +1,11 @@
 # Changes
 
+## Compact desktop layout — 29 November 2026
+
+- Kept the currency cards, provider incident notice, chart, map and their controls on the first screen in typical desktop windows, including 125% display scaling with six comparison currencies.
+- Preserved natural scrolling, readable controls and responsive mobile layout when the available height is too small for both figures.
+- Added an offline browser regression for both themes, the incident banner and scaled/short viewports.
+
 ## Interactive rate guide — 14 October 2026
 
 - Added a labelled **How it works** action beside Refresh rates. The dedicated
